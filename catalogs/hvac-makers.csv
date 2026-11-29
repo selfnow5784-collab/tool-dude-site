@@ -1,4 +1,4 @@
-# Schema: logmaster-1
+# Schema: tooldude-1
 # Trade: HVAC
 # Columns: Type, Brand, Series, Part_Number, Variant, Voltage, Capacitance, Horsepower, Status
 # Filters: Category, Brand, Status
