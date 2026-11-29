@@ -19,7 +19,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Inter:wght@400;500;600&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/styles.css?v=5">
+  <link rel="stylesheet" href="css/styles.css?v=6">
   <link rel="stylesheet" href="css/industrial.css?v=3">
 </head>
 <body>
@@ -30,6 +30,13 @@
         <img src="assets/logo-grid.png" width="36" height="36" alt="">
         <span class="brand-name">Tool Dude</span>
       </a>
+      <div class="setup-pin">
+        <div class="grid-lite grid-lite-pin" data-grid="pin" aria-hidden="true">
+          <div class="grid-cells"></div>
+          <img src="assets/icon-grid.png" width="32" height="32" alt="">
+        </div>
+        <span class="setup-pin-name">Tool Dude</span>
+      </div>
       <input type="checkbox" id="nav-toggle" class="nav-toggle">
       <label for="nav-toggle" class="menu-btn"><span class="sr-only">Menu</span><span class="bars" aria-hidden="true"></span></label>
       <nav class="site-nav" aria-label="Primary">
@@ -60,6 +67,73 @@
           <a class="btn btn-ghost" id="download-lite" href="downloads.html">Download</a>
         </div>
       </section>
+
+      <div class="setup" id="setup">
+        <section class="setup-step" id="setup-1">
+          <div class="setup-inner">
+            <div class="setup-card">
+              <h2>Step 1 - Install Tool Dude</h2>
+              <div class="actions">
+                <a class="btn btn-primary" href="https://selfnow5784-collab.github.io/tool-dude/?install">Install Tool Dude</a>
+              </div>
+              <ul class="setup-notes">
+                <li><strong>iPhone (Safari):</strong> tap Share, then Add to Home Screen.</li>
+                <li><strong>Android (Chrome):</strong> open the menu, then tap Install app.</li>
+              </ul>
+              <div class="setup-faq">
+                <details>
+                  <summary>What is Tool Dude?</summary>
+                  <p>An offline reference and inventory tracker for any trade: look up parts, keep track of stock, works with no signal.</p>
+                </details>
+                <details>
+                  <summary>How does it work?</summary>
+                  <p>Install the app, load a catalog file, then search it anytime, even offline.</p>
+                </details>
+                <details>
+                  <summary>Who is it for?</summary>
+                  <p>Tradespeople, shops, and anyone who keeps parts and tools on hand.</p>
+                </details>
+                <details>
+                  <summary>Does it cost anything?</summary>
+                  <p>Free.</p>
+                </details>
+              </div>
+              <button type="button" class="text-btn" id="installed-btn">I've installed it</button>
+            </div>
+          </div>
+        </section>
+
+        <section class="setup-step" id="setup-2">
+          <div class="setup-inner">
+            <div class="setup-card">
+              <h2>Step 2 - Get a catalog</h2>
+              <p class="setup-lead">Tap one, then open Tool Dude and choose Import.</p>
+              <ul class="setup-cats">
+                <li><a class="js-catalog" href="catalogs/plumbing.csv" download="plumbing.csv">Plumbing — 868 items</a></li>
+                <li><a class="js-catalog" href="catalogs/hvac.csv" download="hvac.csv">HVAC — 108 items</a></li>
+                <li><a class="js-catalog" href="catalogs/hvac-makers.csv" download="hvac-makers.csv">HVAC maker parts (White-Rodgers, Resideo, MARS, Supco, Packard, JARD and DiversiTech) — 9,227 items</a></li>
+                <li><a class="js-catalog" href="catalogs/plumbing-moen.csv" download="plumbing-moen.csv">Plumbing maker parts (Moen) — 21,373 items</a></li>
+                <li><a class="js-catalog" href="catalogs/plumbing-nibco.csv" download="plumbing-nibco.csv">Plumbing maker parts (NIBCO, Chemtrol and Webstone) — 18,336 items</a></li>
+                <li><a class="js-catalog" href="catalogs/electrical-makers.csv" download="electrical-makers.csv">Electrical maker parts (Square D and Siemens) — 22,763 items</a></li>
+                <li><a class="js-catalog" href="catalogs/electrical.csv" download="electrical.csv">Electrical — 802 items</a></li>
+              </ul>
+            </div>
+          </div>
+        </section>
+
+        <section class="setup-step" id="setup-3">
+          <div class="setup-inner">
+            <div class="setup-card setup-done">
+              <h2>You're all set</h2>
+              <div class="actions">
+                <a class="btn btn-primary" href="https://selfnow5784-collab.github.io/tool-dude/">Open Tool Dude</a>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <p class="setup-reset"><button type="button" class="text-btn" id="start-over" hidden>Start over</button></p>
+      </div>
     </div>
   </main>
 
@@ -77,6 +151,6 @@
       </nav>
     </div>
   </footer>
-  <script src="js/grid-lite.js?v=5"></script>
+  <script src="js/grid-lite.js?v=6"></script>
 </body>
 </html>
