@@ -7,12 +7,13 @@ body{background-color:#0e1012;
   background-image:
    repeating-linear-gradient(90deg,rgba(255,255,255,.012) 0 2px,transparent 2px 5px),
    linear-gradient(180deg,#16191c 0%,#0e1012 60%,#0b0c0e 100%);}
-/* header: teal pitted-metal rail */
-.site-header{background:#0c0e10 url(../assets/industrial/plate-dim.png) repeat-x center/auto 100%;
-  backdrop-filter:none;-webkit-backdrop-filter:none;border-bottom:3px solid #0a0b0c;
-  box-shadow:0 2px 0 rgba(0,0,0,.6),0 6px 14px rgba(0,0,0,.45);}
+/* header: plain dark bar, thin teal edge */
+.site-header{background:#0d0e11;background-image:none;
+  backdrop-filter:none;-webkit-backdrop-filter:none;border-bottom:1px solid rgba(0,179,164,.45);
+  box-shadow:none;}
 .site-header::after{display:none}
 .site-header .header-inner{position:relative}
+.brand img{filter:none}
 .brand-name{font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:#d9dedd;text-shadow:0 1px 0 #000,0 0 6px rgba(0,0,0,.9)}
 .site-nav a{color:#e3e8e7 !important;background:rgba(8,10,11,.55);border-radius:3px;padding-inline:.45rem !important;text-shadow:0 1px 2px #000,0 0 6px rgba(0,0,0,.9);font-weight:600;letter-spacing:.02em}
 .site-nav a[aria-current],.site-nav a.active{border-bottom-color:#e3e8e7 !important}
