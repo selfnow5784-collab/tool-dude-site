@@ -1,4 +1,4 @@
-/* Home setup progress: the 12-cell grid fills in as the steps advance. */
+/* Home: Download lights 4 cells, then shrinks the hero and reveals the panel. */
 (function () {
   "use strict";
   var KEY = "td-setup";
@@ -29,57 +29,39 @@
     box.innerHTML = html;
   }
 
+  function cellsOf(data) {
+    if (!data || typeof data !== "object") return [];
+    var list = Array.isArray(data.cells) ? data.cells : [];
+    return list.filter(function (n) { return n >= 0 && n < 12; });
+  }
+
   function load() {
     try {
-      var raw = localStorage.getItem(KEY);
-      var data = raw ? JSON.parse(raw) : null;
-      if (!data || typeof data !== "object") return { step: 0, cells: [] };
-      var step = data.step | 0;
-      if (step < 0 || step > 3) step = 0;
-      var cells = Array.isArray(data.cells) ? data.cells.filter(function (n) { return n >= 0 && n < 12; }) : [];
-      return { step: step, cells: cells };
+      var data = JSON.parse(localStorage.getItem(KEY) || "null");
+      return { opened: !!(data && data.opened), cells: cellsOf(data) };
     } catch (e) {
-      return { step: 0, cells: [] };
+      return { opened: false, cells: [] };
     }
   }
 
   function save(state) {
-    try { localStorage.setItem(KEY, JSON.stringify({ step: state.step, cells: state.cells })); } catch (e) {}
-  }
-
-  function installed() {
     try {
-      var v = localStorage.getItem("td-installed");
-      return v === "1" || v === "true";
-    } catch (e) {
-      return false;
-    }
-  }
-
-  function shuffle(list) {
-    for (var i = list.length - 1; i > 0; i--) {
-      var j = Math.floor(Math.random() * (i + 1));
-      var t = list[i];
-      list[i] = list[j];
-      list[j] = t;
-    }
-    return list;
+      localStorage.setItem(KEY, JSON.stringify({ opened: state.opened, cells: state.cells }));
+    } catch (e) {}
   }
 
   function paint(state, fresh) {
-    var reduce = reduceMotion() || !fresh;
     document.querySelectorAll(".grid-lite").forEach(function (host) {
       host.querySelectorAll(".grid-cell").forEach(function (el) {
         var i = +el.getAttribute("data-i");
         var on = state.cells.indexOf(i) !== -1;
+        var isNew = fresh && fresh.indexOf(i) !== -1 && !reduceMotion();
         if (!on) {
-          el.classList.remove("lit");
-          el.classList.remove("no-fade");
+          el.classList.remove("lit", "no-fade");
           el.style.transitionDelay = "";
           return;
         }
-        var isNew = fresh && fresh.indexOf(i) !== -1;
-        if (isNew && !reduce) {
+        if (isNew) {
           el.classList.remove("no-fade");
           el.style.transitionDelay = (fresh.indexOf(i) * 80) + "ms";
           el.classList.add("lit");
@@ -92,123 +74,92 @@
     });
   }
 
-  function openStep(n) {
-    var el = document.getElementById("setup-" + n);
-    if (el) el.classList.add("open");
-    var over = document.getElementById("start-over");
-    if (over) over.hidden = false;
-  }
-
-  function scrollToStep(n) {
-    var el = document.getElementById("setup-" + n);
-    if (!el) return;
-    window.setTimeout(function () {
-      el.scrollIntoView({ behavior: reduceMotion() ? "auto" : "smooth", block: "start" });
-    }, reduceMotion() ? 0 : 340);
+  function shuffle(list) {
+    for (var i = list.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var t = list[i];
+      list[i] = list[j];
+      list[j] = t;
+    }
+    return list;
   }
 
   document.querySelectorAll(".grid-lite").forEach(build);
 
-  /* Downloads page: show whatever the home setup has already lit. */
-  if (!document.getElementById("setup")) {
+  if (!document.getElementById("hero")) {
     paint(load(), null);
     return;
   }
 
   var state = load();
-
-  function addCells(n) {
-    var pool = [];
-    for (var i = 0; i < 12; i++) if (state.cells.indexOf(i) < 0) pool.push(i);
-    shuffle(pool);
-    var fresh = pool.slice(0, n);
-    state.cells = state.cells.concat(fresh);
-    return fresh;
-  }
-
-  function advance(step) {
-    if (state.step >= step) {
-      for (var s = 1; s <= state.step && s <= 3; s++) openStep(s);
-      scrollToStep(state.step);
-      return;
-    }
-    var need = step === 3 ? (12 - state.cells.length) : Math.max(0, step * 4 - state.cells.length);
-    var fresh = need ? addCells(need) : [];
-    state.step = step;
-    save(state);
-    paint(state, fresh);
-    for (var i = 1; i <= step; i++) openStep(i);
-    scrollToStep(step);
-  }
-
-  function maybeInstalled() {
-    if (state.step === 1 && installed()) advance(2);
-  }
-
-  paint(state, null);
-  for (var s = 1; s <= state.step && s <= 3; s++) openStep(s);
+  var hero = document.getElementById("hero");
+  var slot = document.getElementById("hero-slot");
+  var panel = document.getElementById("setup-panel");
   var startOver = document.getElementById("start-over");
-  if (startOver) startOver.hidden = state.step < 1;
+  var page = document.getElementById("content");
+
+  function fitSlot() {
+    slot.style.height = Math.round(hero.offsetHeight * 0.7) + "px";
+  }
+
+  function showEnd(animate) {
+    page.classList.add("is-open");
+    if (!animate || reduceMotion()) {
+      slot.classList.add("no-anim");
+      hero.classList.add("no-anim", "is-shrunk");
+      panel.classList.add("no-anim", "is-shown");
+      panel.hidden = false;
+      fitSlot();
+    } else {
+      var full = hero.offsetHeight;
+      slot.style.height = full + "px";
+      slot.getBoundingClientRect();
+      window.requestAnimationFrame(function () {
+        hero.classList.add("is-shrunk");
+        slot.style.height = Math.round(full * 0.7) + "px";
+        panel.hidden = false;
+        panel.getBoundingClientRect();
+        window.requestAnimationFrame(function () { panel.classList.add("is-shown"); });
+      });
+    }
+    if (startOver) startOver.hidden = false;
+  }
+
+  function reset() {
+    state = { opened: false, cells: [] };
+    try { localStorage.removeItem(KEY); } catch (e) {}
+    paint(state, null);
+    hero.classList.remove("is-shrunk", "no-anim");
+    slot.classList.remove("no-anim");
+    slot.style.height = "";
+    panel.classList.remove("is-shown", "no-anim");
+    panel.hidden = true;
+    page.classList.remove("is-open");
+    if (startOver) startOver.hidden = true;
+  }
+
+  if (state.opened) {
+    paint(state, null);
+    showEnd(false);
+  }
 
   var downloadBtn = document.getElementById("download-lite");
   if (downloadBtn) {
     downloadBtn.addEventListener("click", function (e) {
       e.preventDefault();
-      if (state.step < 1) advance(1);
-      else scrollToStep(state.step);
+      if (state.opened) return;
+      var pool = shuffle([0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]);
+      state = { opened: true, cells: pool.slice(0, 4) };
+      save(state);
+      paint(state, state.cells);
+      if (reduceMotion()) showEnd(false);
+      else window.setTimeout(function () { showEnd(true); }, 380);
     });
   }
 
-  var installedBtn = document.getElementById("installed-btn");
-  if (installedBtn) {
-    installedBtn.addEventListener("click", function () {
-      if (state.step < 1) return;
-      if (state.step < 2) advance(2);
-      else scrollToStep(state.step);
-    });
-  }
+  if (startOver) startOver.addEventListener("click", reset);
 
-  document.querySelectorAll(".js-catalog").forEach(function (link) {
-    link.addEventListener("click", function () {
-      if (state.step < 2) return;
-      if (state.step < 3) advance(3);
-    });
+  window.addEventListener("resize", function () {
+    if (state.opened) fitSlot();
   });
-
-  document.querySelectorAll(".setup-faq details").forEach(function (item) {
-    item.addEventListener("toggle", function () {
-      if (!item.open) return;
-      document.querySelectorAll(".setup-faq details").forEach(function (other) {
-        if (other !== item) other.open = false;
-      });
-    });
-  });
-
-  if (startOver) {
-    startOver.addEventListener("click", function () {
-      state = { step: 0, cells: [] };
-      try { localStorage.removeItem(KEY); } catch (e) {}
-      paint(state, null);
-      document.querySelectorAll(".setup-step").forEach(function (el) { el.classList.remove("open"); });
-      startOver.hidden = true;
-      window.scrollTo({ top: 0, behavior: reduceMotion() ? "auto" : "smooth" });
-    });
-  }
-
-  document.addEventListener("visibilitychange", function () {
-    if (document.visibilityState === "visible") maybeInstalled();
-  });
-  window.addEventListener("focus", maybeInstalled);
-  window.addEventListener("storage", function (e) {
-    if (e.key === "td-installed") maybeInstalled();
-  });
-  maybeInstalled();
-
-  var hero = document.querySelector(".hero");
-  if (hero && "IntersectionObserver" in window) {
-    var watcher = new IntersectionObserver(function (entries) {
-      document.body.classList.toggle("is-progress", !entries[0].isIntersecting);
-    }, { threshold: 0 });
-    watcher.observe(hero);
-  }
 })();
