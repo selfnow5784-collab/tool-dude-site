@@ -1,4 +1,4 @@
-/* Home: Download lights 4 cells, then shrinks the hero and reveals the panel. */
+/* Home: download opens a 3-box setup flow and lights the progress grid. */
 (function () {
   "use strict";
   var KEY = "td-setup";
@@ -38,15 +38,25 @@
   function load() {
     try {
       var data = JSON.parse(localStorage.getItem(KEY) || "null");
-      return { opened: !!(data && data.opened), cells: cellsOf(data) };
+      return {
+        opened: !!(data && data.opened),
+        step: Math.min(3, Math.max(1, +(data && data.step) || 1)),
+        catalogDownloaded: !!(data && data.catalogDownloaded),
+        cells: cellsOf(data)
+      };
     } catch (e) {
-      return { opened: false, cells: [] };
+      return { opened: false, step: 1, catalogDownloaded: false, cells: [] };
     }
   }
 
   function save(state) {
     try {
-      localStorage.setItem(KEY, JSON.stringify({ opened: state.opened, cells: state.cells }));
+      localStorage.setItem(KEY, JSON.stringify({
+        opened: state.opened,
+        step: state.step,
+        catalogDownloaded: state.catalogDownloaded,
+        cells: state.cells
+      }));
     } catch (e) {}
   }
 
@@ -126,7 +136,7 @@
   }
 
   function reset() {
-    state = { opened: false, cells: [] };
+    state = { opened: false, step: 1, catalogDownloaded: false, cells: [] };
     try { localStorage.removeItem(KEY); } catch (e) {}
     paint(state, null);
     hero.classList.remove("is-shrunk", "no-anim");
@@ -138,20 +148,108 @@
     if (startOver) startOver.hidden = true;
   }
 
+  function setStep(step) {
+    state.step = step;
+    save(state);
+    render();
+  }
+
+  function lightRandom(count) {
+    var available = [];
+    for (var i = 0; i < 12; i++) {
+      if (state.cells.indexOf(i) === -1) available.push(i);
+    }
+    var pool = shuffle(available);
+    var fresh = pool.slice(0, count);
+    state.cells = state.cells.concat(fresh);
+    return fresh;
+  }
+
+  function catalogMarkup() {
+    var catalogs = [
+      { name: "Plumbing", file: "plumbing.csv", icon: "P" },
+      { name: "HVAC", file: "hvac.csv", icon: "H" },
+      { name: "Electrical", file: "electrical.csv", icon: "E" },
+      { name: "HVAC Maker Parts", file: "hvac-makers.csv", icon: "H+" },
+      { name: "Plumbing — Moen", file: "plumbing-moen.csv", icon: "M" },
+      { name: "Plumbing — NIBCO", file: "plumbing-nibco.csv", icon: "N" },
+      { name: "Electrical Maker Parts", file: "electrical-makers.csv", icon: "E+" }
+    ];
+
+    return '<div class="setup-catalog-grid">' + catalogs.map(function (catalog) {
+      return '<article class="setup-catalog" data-catalog="' + catalog.file + '">' +
+        '<span class="setup-catalog-icon" aria-hidden="true">' + catalog.icon + '</span>' +
+        '<div class="setup-catalog-copy"><strong>[' + catalog.name + ' placeholder]</strong>' +
+        '<span>[trade text placeholder]</span></div>' +
+        '<a class="btn btn-ghost setup-catalog-download" href="catalogs/' + catalog.file + '" download="' + catalog.file + '">Download CSV</a>' +
+        '</article>';
+    }).join("") + '</div>';
+  }
+
+  function render() {
+    var stepOne = '';
+    stepOne += '<div class="setup-step ' + (state.step === 1 ? 'is-active' : '') + '" data-step="1">';
+    stepOne += '<h2><span class="setup-number">1</span>[Download the app placeholder]</h2>';
+    stepOne += '<p>[Install text placeholder]</p>';
+    stepOne += '<div class="actions"><a class="btn btn-primary" href="https://selfnow5784-collab.github.io/tool-dude/?install">Install Tool Dude</a></div>';
+    stepOne += '<button type="button" class="btn btn-ghost setup-next" data-next="2">Next</button>';
+    stepOne += '</div>';
+
+    var stepTwo = '';
+    stepTwo += '<div class="setup-step ' + (state.step === 2 ? 'is-active' : '') + '" data-step="2">';
+    stepTwo += '<h2><span class="setup-number">2</span>[Get a data set placeholder]</h2>';
+    stepTwo += '<p>[Open the app / it is empty placeholder]</p>';
+    stepTwo += '<p class="setup-catalog-note">[CSV files and why Tool Dude is free — placeholder]</p>';
+    stepTwo += catalogMarkup();
+    stepTwo += '<button type="button" class="btn btn-ghost setup-next" data-next="3"' + (state.catalogDownloaded ? '' : ' hidden') + '>Next</button>';
+    stepTwo += '</div>';
+
+    var stepThree = '';
+    stepThree += '<div class="setup-step ' + (state.step === 3 ? 'is-active' : '') + '" data-step="3">';
+    stepThree += '<h2><span class="setup-number">3</span>[Import it placeholder]</h2>';
+    stepThree += '<p>[Import steps placeholder]</p>';
+    stepThree += '<a class="btn btn-primary" href="guide.html">Open user guide</a>';
+    stepThree += '</div>';
+
+    panel.innerHTML = stepOne + stepTwo + stepThree;
+
+    panel.querySelectorAll(".setup-next").forEach(function (button) {
+      button.addEventListener("click", function () { setStep(+button.getAttribute("data-next")); });
+    });
+
+    panel.querySelectorAll(".setup-catalog-download").forEach(function (link) {
+      link.addEventListener("click", function () {
+        state.catalogDownloaded = true;
+        var fresh = lightRandom(state.cells.length ? 2 : 4);
+        save(state);
+        paint(state, fresh);
+        var next = panel.querySelector('[data-step="2"] .setup-next');
+        if (next) next.hidden = false;
+      });
+    });
+  }
+
   if (state.opened) {
     paint(state, null);
     showEnd(false);
+    render();
   }
 
   var downloadBtn = document.getElementById("download-lite");
   if (downloadBtn) {
     downloadBtn.addEventListener("click", function (e) {
       e.preventDefault();
-      if (state.opened) return;
+      if (state.opened) {
+        render();
+        return;
+      }
       var pool = shuffle([0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]);
-      state = { opened: true, cells: pool.slice(0, 4) };
+      state.opened = true;
+      state.step = 1;
+      state.cells = pool.slice(0, 4);
       save(state);
       paint(state, state.cells);
+      render();
       if (reduceMotion()) showEnd(false);
       else window.setTimeout(function () { showEnd(true); }, 380);
     });
