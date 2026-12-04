@@ -168,7 +168,6 @@
         }
       }
     }
-    if (isIos() && state.reached >= 2) state.installSeen = true;
     showShot(!!state.installSeen);
     showGuide(!!state.guideOpen && state.card === 3);
     if (startOver) startOver.hidden = !state.opened;
@@ -218,46 +217,32 @@
     if (startOver) startOver.hidden = true;
   }
 
-  function isIos() {
+  var INSTALL_URL = APP + "?install";
+
+  function desktopChromeOrEdge() {
     var ua = navigator.userAgent || "";
-    if (/iPad|iPhone|iPod/.test(ua)) return true;
-    return navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1;
+    if (/Android|iPhone|iPad|iPod|Mobile|SamsungBrowser|Firefox/i.test(ua)) return false;
+    if (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1) return false;
+    if (/Edg\//.test(ua)) return true;
+    return /Chrome\//.test(ua) && !/OPR\//.test(ua);
   }
 
-  function canWebInstall() {
-    return typeof Navigator !== "undefined" &&
-      (typeof Navigator.prototype.install === "function" || ("install" in navigator));
-  }
-
-  function openAppInstall() {
-    window.open(APP + "?install", "_blank", "noopener");
-  }
-
-  function revealFallback() {
-    var ios = document.getElementById("install-ios");
-    var other = document.getElementById("install-fallback");
-    var btn = document.getElementById("install-app");
-    if (isIos()) {
-      if (btn) btn.hidden = true;
-      if (ios) ios.hidden = false;
-      if (other) other.hidden = true;
-    } else {
-      if (btn) btn.hidden = true;
-      if (other) other.hidden = false;
-      openAppInstall();
-    }
+  function goToAppInstall() {
+    window.location.assign(INSTALL_URL);
   }
 
   function onInstallClick(e) {
     e.preventDefault();
     state.installSeen = true;
+    state.card = 2;
+    if ((state.reached || 0) < 2) state.reached = 2;
     save(state);
     showShot(true);
-    if (canWebInstall() && typeof navigator.install === "function") {
+    if (desktopChromeOrEdge() && typeof navigator.install === "function") {
       try {
         var pending = navigator.install({ manifest: MANIFEST, manifestId: APP });
         if (pending && typeof pending.then === "function") {
-          pending.then(function () {}, revealFallback);
+          pending.then(function () {}, goToAppInstall);
         }
         return;
       } catch (err) {
@@ -265,14 +250,14 @@
           try {
             var pending2 = navigator.install(APP, APP);
             if (pending2 && typeof pending2.then === "function") {
-              pending2.then(function () {}, revealFallback);
+              pending2.then(function () {}, goToAppInstall);
             }
             return;
           } catch (err2) {}
         }
       }
     }
-    revealFallback();
+    goToAppInstall();
   }
 
   if (state.opened) {
@@ -338,12 +323,6 @@
   var installBtn = document.getElementById("install-app");
   if (installBtn) installBtn.addEventListener("click", onInstallClick);
 
-  if (isIos()) {
-    var ios = document.getElementById("install-ios");
-    if (installBtn) installBtn.hidden = true;
-    if (ios) ios.hidden = false;
-  }
-
   document.querySelectorAll(".step-tab").forEach(function (tab) {
     tab.addEventListener("click", function () {
       var step = tab.closest(".phase");
@@ -386,13 +365,6 @@
         link.textContent = link.getAttribute("download").replace(".csv", "");
         link.classList.remove("is-done");
       });
-      var ios = document.getElementById("install-ios");
-      var fallback = document.getElementById("install-fallback");
-      if (!isIos()) {
-        if (installBtn) installBtn.hidden = false;
-        if (ios) ios.hidden = true;
-      }
-      if (fallback) fallback.hidden = true;
       showShot(false);
       showGuide(false);
       renderSteps(false);
