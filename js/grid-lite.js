@@ -132,7 +132,6 @@
   function markDownloaded() {
     document.querySelectorAll(".js-catalog").forEach(function (link) {
       if (state.downloaded.indexOf(link.getAttribute("download")) !== -1) {
-        link.textContent = "Downloaded \u2713";
         link.classList.add("is-done");
       }
     });
@@ -208,7 +207,6 @@
     panel.hidden = true;
     page.classList.remove("is-open");
     document.querySelectorAll(".js-catalog").forEach(function (link) {
-      link.textContent = link.getAttribute("download").replace(".csv", "");
       link.classList.remove("is-done");
     });
     showShot(false);
@@ -270,7 +268,6 @@
   function markReady() {
     document.querySelectorAll(".js-catalog").forEach(function (link) {
       if (state.downloaded.indexOf(link.getAttribute("download")) !== -1) {
-        link.textContent = "Downloaded \u2713";
         link.classList.add("is-done");
       }
     });
@@ -309,7 +306,6 @@
     link.addEventListener("click", function () {
       var file = link.getAttribute("download");
       if (state.downloaded.indexOf(file) < 0) state.downloaded.push(file);
-      link.textContent = "Downloaded \u2713";
       link.classList.add("is-done");
       var fresh = addUntil(state, 12);
       state.card = 3;
@@ -362,7 +358,6 @@
       panel.hidden = true;
       page.classList.remove("is-open");
       document.querySelectorAll(".js-catalog").forEach(function (link) {
-        link.textContent = link.getAttribute("download").replace(".csv", "");
         link.classList.remove("is-done");
       });
       showShot(false);

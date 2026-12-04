@@ -19,7 +19,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Inter:wght@400;500;600&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/styles.css?v=11">
+  <link rel="stylesheet" href="css/styles.css?v=12">
   <link rel="stylesheet" href="css/industrial.css?v=3">
 </head>
 <body class="home">
@@ -43,23 +43,48 @@
       </div>
       <div id="setup-panel" class="panel setup-panel" hidden>
         <div class="phase" id="step-1" data-step="1">
-          <button type="button" class="btn btn-ghost step-tab" hidden>Step 1: Learn</button>
+          <button type="button" class="step-tab" hidden>
+            <span>Step 1: Learn</span>
+            <svg class="step-tab-check" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M5 12.5 9.5 17 19 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
           <div class="step-box">
-            <p class="step-kicker">Step 1: Learn</p>
-            <h2>The Wisdom of Tool Dude</h2>
-            <p>Tool Dude is an offline field app for tradesmen who need a searchable parts reference with manual inventory tracking. The app itself (for mobile and PC) installs directly onto your device. Think of it as a media player. Tool Dude is empty until you import a specially designed text file into it. That text file is called a .csv; the text in the .csv is information that has been arranged so it can be displayed in a grid format, and the app is the machine that displays it and also allows you to interact with the data within the text.</p>
-            <p>So after you have the app installed, the next step is going to be to download a .csv file. You'll choose the .csv appropriate for your trade and then download it to your device. That is the file you will import into the app. It is fully editable by itself or in the app. You can also filter your searches and generate PDFs. I'm working on a better help section, but in the meantime once you have your .csv file imported, the best thing is really to just play around with it. If you find problems, the even better best thing is to <a href="contact.html">tell me</a> so I can fix them. Right now this app is just free. I don't really care about making money off it for the time being, I'm just trying to make something that helps people. If I can keep doing it for free, then I will.</p>
-            <div class="actions">
-              <button type="button" class="btn btn-ghost" id="next-setup">Next: Set Up</button>
+            <div class="step-head">
+              <span class="step-num" aria-hidden="true">1</span>
+              <h2 class="step-title">The Wisdom of Tool Dude</h2>
+            </div>
+            <p>Tool Dude is an offline field app for tradesmen who need a searchable parts reference with manual inventory tracking.</p>
+            <p>The app itself (for mobile and PC) installs directly onto your device.</p>
+            <p>Think of it as a media player.</p>
+            <p>Tool Dude is empty until you import a specially designed text file into it.</p>
+            <p>That text file is called a .csv; the text in the .csv is information that has been arranged so it can be displayed in a grid format, and the app is the machine that displays it and also allows you to interact with the data within the text.</p>
+            <p>So after you have the app installed, the next step is going to be to download a .csv file.</p>
+            <p>You'll choose the .csv appropriate for your trade and then download it to your device.</p>
+            <p>That is the file you will import into the app.</p>
+            <p>It is fully editable by itself or in the app.</p>
+            <p>You can also filter your searches and generate PDFs.</p>
+            <p>I'm working on a better help section, but in the meantime once you have your .csv file imported, the best thing is really to just play around with it.</p>
+            <p>If you find problems, the even better best thing is to <a href="contact.html">tell me</a> so I can fix them.</p>
+            <p>Right now this app is just free.</p>
+            <p>I don't really care about making money off it for the time being, I'm just trying to make something that helps people.</p>
+            <p>If I can keep doing it for free, then I will.</p>
+            <div class="step-actions">
+              <button type="button" class="step-go" id="next-setup">Next: Set Up</button>
             </div>
           </div>
         </div>
         <div class="phase" id="step-2" data-step="2" hidden>
-          <button type="button" class="btn btn-ghost step-tab" hidden>Step 2: Set Up</button>
+          <button type="button" class="step-tab" hidden>
+            <span>Step 2: Set Up</span>
+            <svg class="step-tab-check" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M5 12.5 9.5 17 19 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
           <div class="step-box">
-            <h2>Step 2: Set Up</h2>
-            <div id="install-slot">
-              <button type="button" class="btn btn-ghost" id="install-app">Install Tool Dude</button>
+            <div class="step-head">
+              <span class="step-num" aria-hidden="true">2</span>
+              <h2 class="step-title">Step 2: Set Up</h2>
+            </div>
+            <p class="step-sub">A. Install the app</p>
+            <div id="install-slot" class="step-actions">
+              <button type="button" class="step-go" id="install-app">Install Tool Dude</button>
             </div>
             <p>Once the app is installed, open it.</p>
             <picture id="install-shot" hidden>
@@ -67,23 +92,46 @@
               <img src="assets/data-tab.png" alt="Empty Tool Dude app with the Data tab circled" width="780" height="960" loading="lazy">
             </picture>
             <p>You will see that the app has two tabs: the first one you see is the reference tab, and for now it is empty.</p>
+            <hr class="step-divide">
+            <p class="step-sub">B. Get your trade's file</p>
             <p>Now download a .csv. The file will download directly to your device to wherever you save it.</p>
             <div class="trade-downloads">
-              <a class="btn btn-ghost js-catalog" href="catalogs/hvac-makers.csv" download="hvac_v1.csv">hvac_v1</a>
-              <a class="btn btn-ghost js-catalog" href="catalogs/plumbing_v1.csv" download="plumbing_v1.csv">plumbing_v1</a>
-              <a class="btn btn-ghost js-catalog" href="catalogs/electrical-makers.csv" download="electrical_v1.csv">electrical_v1</a>
+              <a class="trade-row js-catalog" href="catalogs/hvac-makers.csv" download="hvac_v1.csv">
+                <svg class="trade-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><circle cx="12" cy="12" r="3.2" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>
+                <span class="trade-copy"><span class="trade-name">HVAC</span><span class="trade-file">hvac_v1</span></span>
+                <svg class="trade-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v12M7 12l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                <svg class="trade-check" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5 9.5 17 19 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </a>
+              <a class="trade-row js-catalog" href="catalogs/plumbing_v1.csv" download="plumbing_v1.csv">
+                <svg class="trade-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3h5a4 4 0 0 1 0 8H9v10" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M9 14h4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+                <span class="trade-copy"><span class="trade-name">Plumbing</span><span class="trade-file">plumbing_v1</span></span>
+                <svg class="trade-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v12M7 12l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                <svg class="trade-check" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5 9.5 17 19 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </a>
+              <a class="trade-row js-catalog" href="catalogs/electrical-makers.csv" download="electrical_v1.csv">
+                <svg class="trade-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7l1-8z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
+                <span class="trade-copy"><span class="trade-name">Electrical</span><span class="trade-file">electrical_v1</span></span>
+                <svg class="trade-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v12M7 12l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                <svg class="trade-check" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5 9.5 17 19 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </a>
             </div>
-            <p>IMPORTANT: If your trade is not represented here and you would like me to build an offline database for it, please <a href="contact.html">send me a message</a>. It usually only takes a few days to build one, and I'd love to add more to the list, but only what people really need, so don't hesitate!</p>
+            <p class="step-note"><span class="step-note-label">IMPORTANT:</span> If your trade is not represented here and you would like me to build an offline database for it, please <a href="contact.html">send me a message</a>. It usually only takes a few days to build one, and I'd love to add more to the list, but only what people really need, so don't hesitate!</p>
           </div>
         </div>
         <div class="phase" id="step-3" data-step="3" hidden>
-          <button type="button" class="btn btn-ghost step-tab" hidden>Step 3: Utilize!</button>
+          <button type="button" class="step-tab" hidden>
+            <span>Step 3: Utilize!</span>
+            <svg class="step-tab-check" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M5 12.5 9.5 17 19 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
           <div class="step-box">
-            <h2>Step 3: Utilize!</h2>
+            <div class="step-head">
+              <span class="step-num" aria-hidden="true">3</span>
+              <h2 class="step-title">Step 3: Utilize!</h2>
+            </div>
             <p>On your app, switch to the data tab. Select Import new CSV, then load the file you just downloaded. That's pretty much all the data tab is for; that and it shows you some basic info about your current csv.</p>
             <p>Now go back to the reference tab. You should now see the full set of data. Go to View in the app menu; under "Theme", you can change the display to whatever you find easiest to look at. Then just mess around with it until I finish writing the tutorial and help sections.</p>
-            <div class="actions">
-              <button type="button" class="btn btn-ghost" id="open-guide">Screenshots, quick user guide</button>
+            <div class="step-actions">
+              <button type="button" class="step-go" id="open-guide">Screenshots, quick user guide</button>
             </div>
           </div>
         </div>
@@ -107,6 +155,6 @@
       </nav>
     </div>
   </footer>
-  <script src="js/grid-lite.js?v=12"></script>
+  <script src="js/grid-lite.js?v=13"></script>
 </body>
 </html>
