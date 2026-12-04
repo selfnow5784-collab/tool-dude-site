@@ -2,6 +2,7 @@
 (function () {
   "use strict";
   var KEY = "td-setup";
+  var VER = 2;
   var APP = "https://selfnow5784-collab.github.io/tool-dude/";
   var MANIFEST = APP + "manifest.json";
   var COLS = [[15.23, 19.73], [40.63, 19.73], [66.21, 19.53]];
@@ -37,38 +38,53 @@
     return list.filter(function (n) { return n >= 0 && n < 12; });
   }
 
+  function blank() {
+    return { v: VER, opened: false, cells: [], card: 0, reached: 0, downloaded: [], installSeen: false, guideOpen: false, done: [] };
+  }
+
   function load() {
     try {
       var data = JSON.parse(localStorage.getItem(KEY) || "null");
-      var card = data && data.card != null ? (data.card | 0) : 0;
-      if (card < 0 || card > 3) card = 0;
-      var reached = data && (data.reached | 0);
-      if (reached > 3) reached = 3;
-      var done = [];
-      if (data && Array.isArray(data.done)) {
-        data.done.forEach(function (n) { if (n >= 1 && n <= 3 && done.indexOf(n) < 0) done.push(n); });
-      } else if (data) {
-        if (reached >= 2 || card > 1) done.push(1);
-        if ((Array.isArray(data.downloaded) && data.downloaded.length) || reached >= 3) done.push(2);
+      if (!data || typeof data !== "object" || data.v !== VER) {
+        try { localStorage.removeItem(KEY); } catch (e) {}
+        return blank();
       }
-      if (data && data.opened) reached = 3;
+      var card = data.card | 0;
+      if (card < 0 || card > 3) card = 0;
+      var done = [];
+      if (Array.isArray(data.done)) {
+        data.done.forEach(function (n) { if (n >= 1 && n <= 3 && done.indexOf(n) < 0) done.push(n); });
+      }
       return {
-        opened: !!(data && data.opened),
+        v: VER,
+        opened: !!data.opened,
         cells: cellsOf(data),
         card: card,
-        reached: reached || 0,
-        downloaded: data && Array.isArray(data.downloaded) ? data.downloaded : [],
-        installSeen: !!(data && data.installSeen),
-        guideOpen: !!(data && data.guideOpen),
+        reached: data.opened ? 3 : 0,
+        downloaded: Array.isArray(data.downloaded) ? data.downloaded : [],
+        installSeen: !!data.installSeen,
+        guideOpen: !!data.guideOpen,
         done: done
       };
     } catch (e) {
-      return { opened: false, cells: [], card: 0, reached: 0, downloaded: [], installSeen: false, guideOpen: false, done: [] };
+      return blank();
     }
   }
 
   function save(state) {
-    try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {}
+    try {
+      localStorage.setItem(KEY, JSON.stringify({
+        v: VER,
+        opened: !!state.opened,
+        cells: cellsOf(state),
+        card: state.card | 0,
+        reached: state.reached | 0,
+        downloaded: Array.isArray(state.downloaded) ? state.downloaded : [],
+        installSeen: !!state.installSeen,
+        guideOpen: !!state.guideOpen,
+        done: (state.done || []).filter(function (n) { return n >= 1 && n <= 3; })
+      }));
+    } catch (e) {}
   }
 
   function shuffle(list) {
@@ -138,9 +154,14 @@
   }
 
   function lightTarget(done) {
-    if (done.indexOf(2) !== -1) return 12;
-    if (done.indexOf(1) !== -1 || done.indexOf(3) !== -1) return 8;
-    return 4;
+    return Math.min(12, done.length * 4);
+  }
+
+  function finishMove(prev, next) {
+    var fresh = [];
+    if (prev === 1 && next !== 1) fresh = fresh.concat(markDone(1));
+    if (next === 3) fresh = fresh.concat(markDone(3));
+    return fresh;
   }
 
   function markDone(n) {
@@ -172,7 +193,7 @@
       var tab = step.querySelector(".step-tab");
       step.hidden = false;
       var open = !!(state.opened && state.card === n);
-      var done = state.done.indexOf(n) !== -1 && !open;
+      var done = state.done.indexOf(n) !== -1;
       step.classList.toggle("is-open", open);
       step.classList.toggle("is-done", done);
       if (box) box.hidden = !open;
@@ -190,32 +211,111 @@
     if (startOver) startOver.hidden = !state.opened;
   }
 
-  function showEnd(animate) {
-    if (intro) intro.classList.add("is-gone");
+  function clearMotion(el) {
+    if (!el) return;
+    el.style.transition = "";
+    el.style.transform = "";
+    el.style.transformOrigin = "";
+  }
+
+  function invert(el, first) {
+    var last = el.getBoundingClientRect();
+    var sx = last.width ? first.width / last.width : 1;
+    var sy = last.height ? first.height / last.height : 1;
+    var dx = (first.left + first.width / 2) - (last.left + last.width / 2);
+    var dy = (first.top + first.height / 2) - (last.top + last.height / 2);
+    el.style.transformOrigin = "center center";
+    el.style.transition = "none";
+    el.style.transform = "translate(" + dx + "px," + dy + "px) scale(" + sx + "," + sy + ")";
+  }
+
+  function showEnd(mode) {
+    var grid = hero.querySelector(".grid-lite");
+    var title = hero.querySelector("h1 img");
+    var glide = mode === "glide";
+    var firstGrid = glide ? grid.getBoundingClientRect() : null;
+    var firstTitle = glide && title ? title.getBoundingClientRect() : null;
+    var slotH = slot.getBoundingClientRect().height;
+    var beforePad = parseFloat(window.getComputedStyle(page).paddingTop) || 0;
+    if (glide && intro) {
+      var ir = intro.getBoundingClientRect();
+      intro.style.position = "fixed";
+      intro.style.left = ir.left + "px";
+      intro.style.top = ir.top + "px";
+      intro.style.width = ir.width + "px";
+      intro.style.margin = "0";
+      intro.style.zIndex = "35";
+      intro.style.transition = "opacity 150ms ease";
+    } else if (intro) {
+      intro.classList.add("is-gone");
+    }
     page.classList.add("is-open");
-    slot.style.height = "";
-    panel.hidden = false;
     hero.classList.add("is-shrunk");
-    if (!animate || reduceMotion()) {
-      slot.classList.add("no-anim", "is-pinned");
+    slot.style.height = "";
+    slot.classList.add("is-pinned");
+    panel.hidden = false;
+    if (glide) {
+      slot.classList.add("is-gliding");
+      panel.classList.add("is-arriving");
+      panel.classList.remove("is-shown");
+      invert(grid, firstGrid);
+      if (title) invert(title, firstTitle);
+      var spacer = document.createElement("div");
+      spacer.className = "hero-spacer";
+      spacer.setAttribute("aria-hidden", "true");
+      spacer.style.height = Math.max(0, slotH + beforePad - 56) + "px";
+      slot.parentNode.insertBefore(spacer, slot.nextSibling);
+      window.requestAnimationFrame(function () {
+        if (intro) intro.style.opacity = "0";
+        window.requestAnimationFrame(function () {
+          var ease = "transform 450ms cubic-bezier(.22,1,.36,1)";
+          grid.style.transition = ease;
+          grid.style.transform = "none";
+          if (title) {
+            title.style.transition = ease;
+            title.style.transform = "none";
+          }
+          spacer.style.transition = "height 450ms cubic-bezier(.22,1,.36,1)";
+          spacer.style.height = "0px";
+        });
+      });
+      window.setTimeout(function () { panel.classList.add("is-shown"); }, 150);
+      window.setTimeout(function () {
+        clearMotion(grid);
+        clearMotion(title);
+        slot.classList.remove("is-gliding");
+        if (spacer.parentNode) spacer.parentNode.removeChild(spacer);
+        if (intro) {
+          intro.classList.add("is-gone");
+          intro.style.cssText = "";
+        }
+      }, 520);
+    } else if (mode === "fade") {
+      slot.classList.add("is-fade");
+      panel.classList.add("is-arriving", "is-fade");
+      window.requestAnimationFrame(function () { panel.classList.add("is-shown"); });
+    } else {
+      slot.classList.add("no-anim");
       hero.classList.add("no-anim");
       panel.classList.add("no-anim", "is-shown");
-    } else {
-      slot.classList.remove("no-anim");
-      slot.classList.add("is-pinned");
-      window.requestAnimationFrame(function () { panel.classList.add("is-shown"); });
     }
   }
 
   function reset() {
-    state = { opened: false, cells: [], card: 0, reached: 0, downloaded: [], installSeen: false, guideOpen: false, done: [] };
+    state = blank();
     try { localStorage.removeItem(KEY); } catch (e) {}
     paint(state, null);
-    if (intro) intro.classList.remove("is-gone");
+    if (intro) {
+      intro.classList.remove("is-gone");
+      intro.style.cssText = "";
+    }
     hero.classList.remove("is-shrunk", "no-anim");
-    slot.classList.remove("no-anim", "is-pinned");
+    slot.classList.remove("no-anim", "is-pinned", "is-gliding", "is-fade");
+    clearMotion(hero.querySelector(".grid-lite"));
+    clearMotion(hero.querySelector("h1 img"));
+    document.querySelectorAll(".hero-spacer").forEach(function (el) { el.remove(); });
     slot.style.height = "";
-    panel.classList.remove("is-shown", "no-anim");
+    panel.classList.remove("is-shown", "is-arriving", "is-fade", "no-anim");
     panel.hidden = true;
     page.classList.remove("is-open");
     document.querySelectorAll(".js-catalog").forEach(function (link) {
@@ -243,10 +343,12 @@
 
   function onInstallClick(e) {
     e.preventDefault();
+    var fresh = markDone(2);
     state.installSeen = true;
-    state.card = 2;
-    if ((state.reached || 0) < 2) state.reached = 2;
+    state.reached = 3;
     save(state);
+    paint(state, fresh);
+    renderSteps(false);
     showShot(true);
     if (desktopChromeOrEdge() && typeof navigator.install === "function") {
       try {
@@ -290,14 +392,13 @@
     downloadBtn.addEventListener("click", function (e) {
       e.preventDefault();
       if (state.opened) return;
-      var pool = shuffle([0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]);
-      state = { opened: true, cells: pool.slice(0, 4), card: 0, reached: 3, downloaded: [], installSeen: false, guideOpen: false, done: [] };
+      state = blank();
+      state.opened = true;
+      state.reached = 3;
       save(state);
-      paint(state, state.cells);
-      if (intro) intro.classList.add("is-gone");
-      renderSteps(true);
-      if (reduceMotion()) showEnd(false);
-      else window.setTimeout(function () { showEnd(true); }, 200);
+      paint(state, null);
+      renderSteps(false);
+      showEnd(reduceMotion() ? "fade" : "glide");
     });
   }
 
@@ -335,8 +436,12 @@
       var step = tab.closest(".phase");
       var n = step ? (step.getAttribute("data-step") | 0) : 0;
       if (!state.opened || !n) return;
-      state.card = state.card === n ? 0 : n;
+      var prev = state.card;
+      var nextCard = prev === n ? 0 : n;
+      var fresh = finishMove(prev, nextCard);
+      state.card = nextCard;
       save(state);
+      paint(state, fresh);
       renderSteps(true);
     });
   });
@@ -361,14 +466,20 @@
   var startOver = document.getElementById("start-over");
   if (startOver) {
     startOver.addEventListener("click", function () {
-      state = { opened: false, cells: [], card: 0, reached: 0, downloaded: [], installSeen: false, guideOpen: false, done: [] };
+      state = blank();
       try { localStorage.removeItem(KEY); } catch (e) {}
       paint(state, null);
-      if (intro) intro.classList.remove("is-gone");
+      if (intro) {
+        intro.classList.remove("is-gone");
+        intro.style.cssText = "";
+      }
       hero.classList.remove("is-shrunk", "no-anim");
-      slot.classList.remove("no-anim", "is-pinned");
+      slot.classList.remove("no-anim", "is-pinned", "is-gliding", "is-fade");
+      clearMotion(hero.querySelector(".grid-lite"));
+      clearMotion(hero.querySelector("h1 img"));
+      document.querySelectorAll(".hero-spacer").forEach(function (el) { el.remove(); });
       slot.style.height = "";
-      panel.classList.remove("is-shown", "no-anim");
+      panel.classList.remove("is-shown", "is-arriving", "is-fade", "no-anim");
       panel.hidden = true;
       page.classList.remove("is-open");
       document.querySelectorAll(".js-catalog").forEach(function (link) {

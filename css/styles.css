@@ -473,7 +473,8 @@ h3 { font-size: 1.2rem; }
   border-bottom: 1px solid rgba(26, 212, 196, 0.15);
   animation: pin-in 200ms ease;
 }
-.hero-slot.is-pinned.no-anim { animation: none; }
+.hero-slot.is-pinned.no-anim,
+.hero-slot.is-pinned.is-gliding { animation: none; overflow: visible; }
 @keyframes pin-in { from { opacity: 0; } to { opacity: 1; } }
 .hero-slot.is-pinned .hero.is-shrunk {
   display: flex;
@@ -512,7 +513,12 @@ h3 { font-size: 1.2rem; }
   border: 0;
   box-shadow: none;
   opacity: 0;
-  transition: opacity 500ms ease;
+  transform: none;
+  transition: opacity 300ms ease, transform 300ms cubic-bezier(.22, 1, .36, 1);
+}
+.setup-panel.is-arriving:not(.is-shown) {
+  opacity: 0;
+  transform: translateY(12px);
 }
 .hero-intro.is-gone { display: none; }
 .timeline { position: relative; margin: 0; padding: 0; }
@@ -565,6 +571,12 @@ h3 { font-size: 1.2rem; }
   background: #3dff8a;
   color: #0d0e11;
   box-shadow: none;
+}
+.phase.is-open.is-done .step-node {
+  border: 1.5px solid #1ad4c4;
+  background: #3dff8a;
+  color: #0d0e11;
+  box-shadow: 0 0 12px rgba(26, 212, 196, 0.35);
 }
 .phase.is-done .step-node-num { display: none; }
 .phase.is-done .step-node-check { display: block; }
@@ -965,6 +977,7 @@ h3 { font-size: 1.2rem; }
   .hero-slot,
   .setup-panel { transition: none; }
   .step-box.is-fresh { animation: none; }
-  .hero-slot.is-pinned,
-  .step-chev { animation: none; transition: none; }
+  .step-chev { transition: none; }
+  .setup-panel { transition: opacity 200ms ease; }
+  .setup-panel.is-arriving:not(.is-shown) { transform: none; }
 }
