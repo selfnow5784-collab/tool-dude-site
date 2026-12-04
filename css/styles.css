@@ -471,7 +471,9 @@ h3 { font-size: 1.2rem; }
   transition: opacity 500ms ease;
 }
 .hero-intro.is-gone { display: none; }
-.step { margin: 0 0 0.55rem; max-width: 100%; }
+.phase { margin: 0 0 0.55rem; max-width: 100%; }
+.phase .step-tab[hidden],
+.phase .step-box[hidden] { display: none !important; }
 .step-tab { width: 100%; text-align: left; }
 .step-box.is-fresh { animation: step-fade 300ms ease; }
 @keyframes step-fade { from { opacity: 0; } to { opacity: 1; } }

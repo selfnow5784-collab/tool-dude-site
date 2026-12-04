@@ -344,7 +344,7 @@
 
   document.querySelectorAll(".step-tab").forEach(function (tab) {
     tab.addEventListener("click", function () {
-      var step = tab.closest(".step");
+      var step = tab.closest(".phase");
       var n = step ? (step.getAttribute("data-step") | 0) : 0;
       if (!n || n > state.reached) return;
       state.card = n;
