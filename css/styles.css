@@ -460,11 +460,48 @@ h3 { font-size: 1.2rem; }
 .hero.is-shrunk { transform: scale(0.7); }
 .setup-panel {
   flex: 1 1 auto;
-  min-height: 45vh;
+  width: 100%;
+  max-width: 100%;
+  min-height: 0;
   margin: 0.35rem 0 0.6rem;
+  padding: 1rem;
+  box-sizing: border-box;
+  text-align: left;
   opacity: 0;
   transition: opacity 500ms ease;
 }
+.hero-intro.is-gone { display: none; }
+.step { margin: 0 0 0.55rem; max-width: 100%; }
+.step-tab { width: 100%; text-align: left; }
+.step-box.is-fresh { animation: step-fade 300ms ease; }
+@keyframes step-fade { from { opacity: 0; } to { opacity: 1; } }
+.step-kicker {
+  margin: 0 0 0.35rem;
+  font-size: 0.78rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #9a9a9a;
+}
+.step-box h2 { font-size: 1.35rem; margin: 0 0 0.7rem; }
+.step-box p { margin: 0 0 0.8rem; color: var(--ink-dim); }
+#install-shot { display: block; margin: 0.2rem auto 0.9rem; }
+#install-shot img {
+  max-width: 300px;
+  width: 100%;
+  height: auto;
+  border-radius: 12px;
+  display: block;
+  margin-inline: auto;
+}
+.trade-downloads { display: flex; flex-direction: column; gap: 0.55rem; margin: 0 0 0.9rem; max-width: 16rem; }
+.trade-downloads .btn.is-done { pointer-events: none; }
+.guide-placeholder {
+  min-height: 8rem;
+  margin-top: 0.4rem;
+  border: 1px solid rgba(0, 179, 164, 0.35);
+  border-radius: 4px;
+}
+.home-foot .footer-nav a { color: #9a9a9a; font-size: 0.78rem; }
 .setup-panel.is-shown { opacity: 1; }
 .hero-slot.no-anim,
 .hero-slot.no-anim .hero,
@@ -726,4 +763,5 @@ h3 { font-size: 1.2rem; }
   .hero,
   .hero-slot,
   .setup-panel { transition: none; }
+  .step-box.is-fresh { animation: none; }
 }

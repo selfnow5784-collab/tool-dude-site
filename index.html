@@ -19,34 +19,11 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Inter:wght@400;500;600&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/styles.css?v=7">
+  <link rel="stylesheet" href="css/styles.css?v=9">
   <link rel="stylesheet" href="css/industrial.css?v=3">
 </head>
-<body>
+<body class="home">
   <a class="skip" href="#content">Skip to content</a>
-  <header class="site-header">
-    <div class="wrap header-inner">
-      <a class="brand" href="index.html">
-        <img src="assets/logo-grid.png" width="36" height="36" alt="">
-        <span class="brand-name">Tool Dude</span>
-      </a>
-      <input type="checkbox" id="nav-toggle" class="nav-toggle">
-      <label for="nav-toggle" class="menu-btn"><span class="sr-only">Menu</span><span class="bars" aria-hidden="true"></span></label>
-      <nav class="site-nav" aria-label="Primary">
-          <ul>
-            <li><a href="index.html" aria-current="page">Home</a></li>
-            <li><a href="downloads.html">Downloads</a></li>
-            <li><a href="screenshots.html">Screenshots</a></li>
-            <li><a href="guide.html">User Guide</a></li>
-            <li><a href="faq.html">FAQ</a></li>
-            <li><a href="about.html">About</a></li>
-            <li><a href="contact.html">Contact</a></li>
-            <li><a class="header-cta" href="https://selfnow5784-collab.github.io/tool-dude/">Open the app</a></li>
-          </ul>
-      </nav>
-    </div>
-  </header>
-
   <main id="content" class="page">
     <div class="wrap">
       <div class="hero-slot" id="hero-slot">
@@ -56,18 +33,76 @@
             <img class="hero-logo" src="assets/icon-grid.png" width="200" height="200" alt="">
           </div>
           <h1><img src="assets/title-tool-dude.png" srcset="assets/title-tool-dude-800.png 800w, assets/title-tool-dude.png 1600w" sizes="min(68vw, 340px)" width="1600" height="278" alt="Tool Dude" style="width:min(68vw, 340px);max-width:100%;height:auto;margin-inline:auto;display:block;"></h1>
-          <p class="lede">Offline reference and inventory tracker for any trade.</p>
-          <div class="actions">
-            <a class="btn btn-ghost" id="download-lite" href="downloads.html">Download</a>
+          <div class="hero-intro" id="hero-intro">
+            <p class="lede">Offline reference and inventory tracker for any trade.</p>
+            <div class="actions">
+              <a class="btn btn-ghost" id="download-lite" href="downloads.html">Get Started</a>
+            </div>
           </div>
         </section>
       </div>
-      <div id="setup-panel" class="panel setup-panel" hidden></div>
+      <div id="setup-panel" class="panel setup-panel" hidden>
+        <div class="step" id="step-1" data-step="1">
+          <button type="button" class="btn btn-ghost step-tab" hidden>Step 1: Learn</button>
+          <div class="step-box">
+            <p class="step-kicker">Step 1: Learn</p>
+            <h2>The Wisdom of Tool Dude</h2>
+            <p>Tool Dude is an offline field app for tradesmen who need a searchable parts reference with manual inventory tracking. The app itself (for mobile and PC) installs directly onto your device. Think of it as a media player. Tool Dude is empty until you import a specially designed text file into it. That text file is called a .csv; the text in the .csv is information that has been arranged so it can be displayed in a grid format, and the app is the machine that displays it and also allows you to interact with the data within the text.</p>
+            <p>So after you have the app installed, the next step is going to be to download a .csv file. You'll choose the .csv appropriate for your trade and then download it to your device. That is the file you will import into the app. It is fully editable by itself or in the app. You can also filter your searches and generate PDFs. I'm working on a better help section, but in the meantime once you have your .csv file imported, the best thing is really to just play around with it. If you find problems, the even better best thing is to <a href="contact.html">tell me</a> so I can fix them. Right now this app is just free. I don't really care about making money off it for the time being, I'm just trying to make something that helps people. If I can keep doing it for free, then I will.</p>
+            <div class="actions">
+              <button type="button" class="btn btn-ghost" id="next-setup">Next: Set Up</button>
+            </div>
+          </div>
+        </div>
+        <div class="step" id="step-2" data-step="2" hidden>
+          <button type="button" class="btn btn-ghost step-tab" hidden>Step 2: Set Up</button>
+          <div class="step-box">
+            <h2>Step 2: Set Up</h2>
+            <div id="install-slot">
+              <button type="button" class="btn btn-ghost" id="install-app">Install Tool Dude</button>
+              <div id="install-ios" hidden>
+                <p>Tap Share, then Add to Home Screen.</p>
+              </div>
+              <div id="install-fallback" hidden>
+                <p>Open Tool Dude in Chrome or Edge and use Install in the address bar.</p>
+                <div class="actions">
+                  <a class="btn btn-ghost" href="https://selfnow5784-collab.github.io/tool-dude/?install" target="_blank" rel="noopener">Open Tool Dude</a>
+                </div>
+              </div>
+            </div>
+            <p>Once the app is installed, open it.</p>
+            <picture id="install-shot" hidden>
+              <source srcset="assets/data-tab.webp" type="image/webp">
+              <img src="assets/data-tab.png" alt="Empty Tool Dude app with the Data tab circled" width="780" height="960" loading="lazy">
+            </picture>
+            <p>You will see that the app has two tabs: the first one you see is the reference tab, and for now it is empty.</p>
+            <p>Now download a .csv. The file will download directly to your device to wherever you save it.</p>
+            <div class="trade-downloads">
+              <a class="btn btn-ghost js-catalog" href="catalogs/hvac-makers.csv" download="hvac_v1.csv">hvac_v1</a>
+              <a class="btn btn-ghost js-catalog" href="catalogs/plumbing_v1.csv" download="plumbing_v1.csv">plumbing_v1</a>
+              <a class="btn btn-ghost js-catalog" href="catalogs/electrical-makers.csv" download="electrical_v1.csv">electrical_v1</a>
+            </div>
+            <p>IMPORTANT: If your trade is not represented here and you would like me to build an offline database for it, please <a href="contact.html">send me a message</a>. It usually only takes a few days to build one, and I'd love to add more to the list, but only what people really need, so don't hesitate!</p>
+          </div>
+        </div>
+        <div class="step" id="step-3" data-step="3" hidden>
+          <button type="button" class="btn btn-ghost step-tab" hidden>Step 3: Utilize!</button>
+          <div class="step-box">
+            <h2>Step 3: Utilize!</h2>
+            <p>On your app, switch to the data tab. Select Import new CSV, then load the file you just downloaded. That's pretty much all the data tab is for; that and it shows you some basic info about your current csv.</p>
+            <p>Now go back to the reference tab. You should now see the full set of data. Go to View in the app menu; under "Theme", you can change the display to whatever you find easiest to look at. Then just mess around with it until I finish writing the tutorial and help sections.</p>
+            <div class="actions">
+              <button type="button" class="btn btn-ghost" id="open-guide">Screenshots, quick user guide</button>
+            </div>
+          </div>
+        </div>
+        <div id="guide-box" class="guide-placeholder" hidden></div>
+      </div>
       <p class="setup-reset"><button type="button" class="text-btn" id="start-over" hidden>Start over</button></p>
     </div>
   </main>
 
-  <footer class="site-footer">
+  <footer class="site-footer home-foot">
     <div class="wrap footer-inner">
       <small>© 2026 Tool Dude</small>
       <nav class="footer-nav" aria-label="Footer">
@@ -81,6 +116,6 @@
       </nav>
     </div>
   </footer>
-  <script src="js/grid-lite.js?v=7"></script>
+  <script src="js/grid-lite.js?v=9"></script>
 </body>
 </html>
