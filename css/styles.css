@@ -595,13 +595,13 @@ h3 { font-size: 1.2rem; }
   padding: 0 14px;
   box-sizing: border-box;
   background: #14181a;
-  border: 1px solid transparent;
+  border: 1.5px solid #1ad4c4;
   border-radius: 12px;
   color: #ecefed;
   text-decoration: none;
 }
 .trade-row.is-done { border-color: rgba(61, 255, 138, 0.3); pointer-events: none; }
-.trade-ico { display: block; flex: none; width: 24px; height: 24px; color: #8a9399; }
+.trade-ico { display: block; flex: none; width: 24px; height: 24px; color: #3dff8a; filter: drop-shadow(0 0 4px rgba(61, 255, 138, 0.7)); }
 .trade-copy { display: flex; flex-direction: column; justify-content: center; min-width: 0; gap: 1px; }
 .trade-name { font-family: var(--font-sans); font-size: 16px; font-weight: 600; line-height: 1.2; color: #ecefed; }
 .trade-file { font-family: var(--font-sans); font-size: 12px; line-height: 1.2; color: #8a9399; }
