@@ -168,6 +168,7 @@
         }
       }
     }
+    if (isIos() && state.reached >= 2) state.installSeen = true;
     showShot(!!state.installSeen);
     showGuide(!!state.guideOpen && state.card === 3);
     if (startOver) startOver.hidden = !state.opened;
@@ -241,6 +242,7 @@
       if (ios) ios.hidden = false;
       if (other) other.hidden = true;
     } else {
+      if (btn) btn.hidden = true;
       if (other) other.hidden = false;
       openAppInstall();
     }

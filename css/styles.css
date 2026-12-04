@@ -80,6 +80,7 @@ body::after {
 body > * { position: relative; z-index: 1; }
 
 img { max-width: 100%; height: auto; display: block; }
+[hidden] { display: none !important; }
 
 a { color: var(--teal-bright); text-underline-offset: 0.18em; }
 a:hover { color: #7aeee3; }
