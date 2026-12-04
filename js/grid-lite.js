@@ -40,22 +40,30 @@
   function load() {
     try {
       var data = JSON.parse(localStorage.getItem(KEY) || "null");
-      var card = data && (data.card | 0);
-      if (card < 1 || card > 3) card = 1;
+      var card = data && data.card != null ? (data.card | 0) : 0;
+      if (card < 0 || card > 3) card = 0;
       var reached = data && (data.reached | 0);
-      if (reached < card) reached = card;
       if (reached > 3) reached = 3;
+      var done = [];
+      if (data && Array.isArray(data.done)) {
+        data.done.forEach(function (n) { if (n >= 1 && n <= 3 && done.indexOf(n) < 0) done.push(n); });
+      } else if (data) {
+        if (reached >= 2 || card > 1) done.push(1);
+        if ((Array.isArray(data.downloaded) && data.downloaded.length) || reached >= 3) done.push(2);
+      }
+      if (data && data.opened) reached = 3;
       return {
         opened: !!(data && data.opened),
         cells: cellsOf(data),
         card: card,
-        reached: reached || (data && data.opened ? 1 : 0),
+        reached: reached || 0,
         downloaded: data && Array.isArray(data.downloaded) ? data.downloaded : [],
         installSeen: !!(data && data.installSeen),
-        guideOpen: !!(data && data.guideOpen)
+        guideOpen: !!(data && data.guideOpen),
+        done: done
       };
     } catch (e) {
-      return { opened: false, cells: [], card: 1, reached: 0, downloaded: [], installSeen: false, guideOpen: false };
+      return { opened: false, cells: [], card: 0, reached: 0, downloaded: [], installSeen: false, guideOpen: false, done: [] };
     }
   }
 
@@ -126,7 +134,18 @@
   var guide = document.getElementById("guide-box");
 
   function fitSlot() {
-    slot.style.height = Math.round(hero.offsetHeight * 0.7) + "px";
+    if (slot) slot.style.height = "";
+  }
+
+  function lightTarget(done) {
+    if (done.indexOf(2) !== -1) return 12;
+    if (done.indexOf(1) !== -1 || done.indexOf(3) !== -1) return 8;
+    return 4;
+  }
+
+  function markDone(n) {
+    if (state.done.indexOf(n) < 0) state.done.push(n);
+    return addUntil(state, lightTarget(state.done));
   }
 
   function markDownloaded() {
@@ -151,14 +170,13 @@
       if (!step) continue;
       var box = step.querySelector(".step-box");
       var tab = step.querySelector(".step-tab");
-      if (n > state.reached) {
-        step.hidden = true;
-        continue;
-      }
       step.hidden = false;
-      var open = n === state.card;
+      var open = !!(state.opened && state.card === n);
+      var done = state.done.indexOf(n) !== -1 && !open;
+      step.classList.toggle("is-open", open);
+      step.classList.toggle("is-done", done);
       if (box) box.hidden = !open;
-      if (tab) tab.hidden = open;
+      if (tab) tab.setAttribute("aria-expanded", open ? "true" : "false");
       if (open && freshBox && box) {
         box.classList.remove("is-fresh");
         if (!reduceMotion()) {
@@ -175,33 +193,27 @@
   function showEnd(animate) {
     if (intro) intro.classList.add("is-gone");
     page.classList.add("is-open");
+    slot.style.height = "";
+    panel.hidden = false;
+    hero.classList.add("is-shrunk");
     if (!animate || reduceMotion()) {
-      slot.classList.add("no-anim");
-      hero.classList.add("no-anim", "is-shrunk");
+      slot.classList.add("no-anim", "is-pinned");
+      hero.classList.add("no-anim");
       panel.classList.add("no-anim", "is-shown");
-      panel.hidden = false;
-      fitSlot();
     } else {
-      var full = hero.offsetHeight;
-      slot.style.height = full + "px";
-      slot.getBoundingClientRect();
-      window.requestAnimationFrame(function () {
-        hero.classList.add("is-shrunk");
-        slot.style.height = Math.round(full * 0.7) + "px";
-        panel.hidden = false;
-        panel.getBoundingClientRect();
-        window.requestAnimationFrame(function () { panel.classList.add("is-shown"); });
-      });
+      slot.classList.remove("no-anim");
+      slot.classList.add("is-pinned");
+      window.requestAnimationFrame(function () { panel.classList.add("is-shown"); });
     }
   }
 
   function reset() {
-    state = { opened: false, cells: [], card: 1, reached: 0, downloaded: [], installSeen: false, guideOpen: false };
+    state = { opened: false, cells: [], card: 0, reached: 0, downloaded: [], installSeen: false, guideOpen: false, done: [] };
     try { localStorage.removeItem(KEY); } catch (e) {}
     paint(state, null);
     if (intro) intro.classList.remove("is-gone");
     hero.classList.remove("is-shrunk", "no-anim");
-    slot.classList.remove("no-anim");
+    slot.classList.remove("no-anim", "is-pinned");
     slot.style.height = "";
     panel.classList.remove("is-shown", "no-anim");
     panel.hidden = true;
@@ -279,7 +291,7 @@
       e.preventDefault();
       if (state.opened) return;
       var pool = shuffle([0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]);
-      state = { opened: true, cells: pool.slice(0, 4), card: 1, reached: 1, downloaded: [], installSeen: false, guideOpen: false };
+      state = { opened: true, cells: pool.slice(0, 4), card: 0, reached: 3, downloaded: [], installSeen: false, guideOpen: false, done: [] };
       save(state);
       paint(state, state.cells);
       if (intro) intro.classList.add("is-gone");
@@ -293,9 +305,9 @@
   if (next) {
     next.addEventListener("click", function () {
       if (!state.opened) return;
-      var fresh = addUntil(state, 8);
+      var fresh = markDone(1);
       state.card = 2;
-      state.reached = Math.max(state.reached || 1, 2);
+      state.reached = 3;
       save(state);
       paint(state, fresh);
       renderSteps(true);
@@ -307,12 +319,11 @@
       var file = link.getAttribute("download");
       if (state.downloaded.indexOf(file) < 0) state.downloaded.push(file);
       link.classList.add("is-done");
-      var fresh = addUntil(state, 12);
-      state.card = 3;
+      var fresh = markDone(2);
       state.reached = 3;
       save(state);
       paint(state, fresh);
-      renderSteps(true);
+      renderSteps(false);
     });
   });
 
@@ -323,8 +334,8 @@
     tab.addEventListener("click", function () {
       var step = tab.closest(".phase");
       var n = step ? (step.getAttribute("data-step") | 0) : 0;
-      if (!n || n > state.reached) return;
-      state.card = n;
+      if (!state.opened || !n) return;
+      state.card = state.card === n ? 0 : n;
       save(state);
       renderSteps(true);
     });
@@ -334,8 +345,11 @@
   if (guideBtn) {
     guideBtn.addEventListener("click", function () {
       state.guideOpen = true;
+      var fresh = markDone(3);
       save(state);
+      paint(state, fresh);
       showGuide(true);
+      renderSteps(false);
     });
   }
 
@@ -347,12 +361,12 @@
   var startOver = document.getElementById("start-over");
   if (startOver) {
     startOver.addEventListener("click", function () {
-      state = { opened: false, cells: [], card: 1, reached: 0, downloaded: [], installSeen: false, guideOpen: false };
+      state = { opened: false, cells: [], card: 0, reached: 0, downloaded: [], installSeen: false, guideOpen: false, done: [] };
       try { localStorage.removeItem(KEY); } catch (e) {}
       paint(state, null);
       if (intro) intro.classList.remove("is-gone");
       hero.classList.remove("is-shrunk", "no-anim");
-      slot.classList.remove("no-anim");
+      slot.classList.remove("no-anim", "is-pinned");
       slot.style.height = "";
       panel.classList.remove("is-shown", "no-anim");
       panel.hidden = true;
